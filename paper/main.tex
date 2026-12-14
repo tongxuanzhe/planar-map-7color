@@ -1,0 +1,1574 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont[Scale=0.82]{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]
+
+\definecolor{navy}{HTML}{14365D}
+\definecolor{slate}{HTML}{334E68}
+\definecolor{accent}{HTML}{B83227}
+\definecolor{tealbox}{HTML}{0B6E4F}
+\definecolor{codebg}{HTML}{F7F9FC}
+\definecolor{codeframe}{HTML}{D0D9E6}
+\definecolor{warnbg}{HTML}{FFF8E6}
+\definecolor{warnframe}{HTML}{D99B00}
+\definecolor{proofbg}{HTML}{EEF6F2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=navy,
+  citecolor=slate,
+  pdftitle={Unconditional Continuous Nerve Engine, Complete (N4) Closure, and Sharp Single-Circle Frontiers for the Planar Map 7-Color Problem},
+  pdfauthor={XuanZhe Tong}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate} Continuous Nerve Engine, \texttt{(N4)} Closure, and Sharp Frontiers for $\chi_{\mathrm{map}}(\mathbb{R}^2)$}
+\fancyhead[R]{\small\color{slate} Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={import,namespace,end,open,scoped,def,abbrev,theorem,lemma,private,noncomputable,
+    by,let,set,have,show,intro,rintro,obtain,refine,exact,rw,rwa,simp,simpa,dsimp,
+    linarith,nlinarith,ring,abel,omega,decide,norm_num,positivity,field_simp,
+    by_contra,by_cases,rcases,cases,fin_cases,split_ifs,constructor,left,right,
+    calc,change,conv_lhs,push,push_cast,exact_mod_cast,linear_combination,congr,
+    fun,if,then,else,match,with,forall,exists,Prop,Type,Set,Fin,Finset,True,False},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{tealbox}\itshape,
+  stringstyle=\color{accent},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=5pt,
+  belowskip=6pt
+}
+
+\newtcolorbox{statusbox}[1]{
+  colback=warnbg,colframe=warnframe,fonttitle=\bfseries\sffamily\color{black},
+  title=#1,breakable,boxrule=0.8pt,arc=2pt
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tagproof}{\textbf{\color{tealbox}[proof]}}
+\newcommand{\tagcomp}{\textbf{\color{navy}[computation]}}
+\newcommand{\taganal}{\textbf{\color{slate}[analysis]}}
+\newcommand{\tagconj}{\textbf{\color{accent}[conjecture]}}
+\newcommand{\tagsketch}{\textbf{\color{slate}[proof sketch]}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cl}{\overline}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries\sffamily\color{navy}
+Unconditional Continuous Nerve Engine, Complete \texttt{(N4)} Closure,\\[3pt]
+and Sharp Single-Circle Frontiers for the Planar Map 7-Color Problem}\\[10pt]
+{\normalsize\bfseries XuanZhe Tong}\footnote{\textbf{Author and AI-assisted research disclosure.}
+XuanZhe Tong is an independent researcher. Theorem discovery, counterexample screening,
+Python oracle development, Lean~4 formalization, and draft preparation were carried out
+with AI assistance. The mathematical statements were audited at the level of their logical
+dependencies and checked deterministically with the Lean~4 kernel
+(\texttt{leanprover/lean4:v4.36.0-rc1} with Mathlib4; zero \texttt{sorry}, zero warnings,
+and only the standard axioms where indicated) and with independent reproducible Python oracles.}\\
+{\small\color{slate} Independent Researcher \quad|\quad
+Formal verification: Lean~4 (\texttt{v4.36.0-rc1}) + Mathlib4
+(15 modules, 5,413 lines, 64 theorems, 0 \texttt{sorry})}
+\end{center}
+
+\vspace{4pt}
+\begin{abstract}
+\noindent Sokolov and Voronov (\textit{Discrete Mathematics} 2026, arXiv:2502.01958)
+proved $\chi_{\mathrm{map+fa+3col}}(\R^2)=7$ and asked, in Question~2, whether the
+forbidden-unit-arc regularity condition \texttt{(fa)} and the degree-three trichromatic
+restriction \texttt{(3col)} can be removed from locally finite planar map colorings.
+This paper presents a machine-verified framework organized around three peaks and anchored
+in 15 zero-\texttt{sorry} Lean~4 and Mathlib4 modules (\texttt{F01--F15}; 5,413 lines;
+64 public theorems; standard axioms only) and 35 reproducible Python computational oracles
+(\texttt{1A--9F}).
+
+\textbf{(1) Continuous nerve engine and complete Peak~A \texttt{(N4)} closure \tagproof.}
+Decomposing \texttt{(fa)} into unit-arc centers (\texttt{P1}) and wild oscillating
+boundaries (\texttt{P2}), we construct a continuous barycentric nerve map $\Phi_{abc}$ on
+open and extended three-color domains $X_{abc}\subseteq\widetilde X_{abc}\to
+\partial\Delta^2\cong S^1$, together with a 3-periodic universal cover
+$\pi:\R\to\partial\Delta^2$. This eliminates \texttt{P2} unconditionally, proves the
+Sokolov--Voronov Lemma~5 without \texttt{fa}, \texttt{3col}, or local finiteness, and closes
+Peak~A---maps with no vertex incident to four or more colors, denoted \texttt{(N4)}---with
+no \texttt{fa}, no \texttt{3col}, and no \texttt{P2} hypothesis. In particular, it eliminates
+the ``$3+3$'' rhombus (Sokolov--Voronov Corollary~3.2) and establishes both the
+cross-breakpoint band lemma and tripod impossibility (Sokolov--Voronov Lemma~17).
+
+\textbf{(2) Sharp Peak~B ($\le4$-color) single-circle frontiers \tagproof.}
+Using rational parameterization of circles, we prove that every maximal open same-side/
+opposite-side unit arc (SS-arc) terminates only at vertices in $V_{\ge3}$, has angular length
+strictly less than $60^\circ$, and that every $u\in V_4$ carries at least two disjoint
+SS-arcs: $|\Sigma_{SS}(u)|\ge2$. A sharp $k=2$ irreducible \texttt{(N3)} survivor,
+\texttt{CE-9A}, is certified in Lean~4 with zero axioms, showing that the bound is tight at
+the single-circle level. Single-center mutual obstruction (\texttt{CE-8}) is refuted by
+single-collision band-lemma immunity and an orbit bound of at most three.
+
+\textbf{(3) Peak~C ($V_6/V_5$): extinction of \texttt{CE-2} and the new frontier
+\texttt{CE-10} \tagproof{}+\tagcomp.}
+The strict $<60^\circ$ arc bound kills the classical six-arc $60^\circ$ $V_6$ wheel
+\texttt{CE-2}: every $V_6$ vertex requires at least seven arcs spanning at least two
+$60^\circ$ orbits. A 12-arc, $30^\circ$ single-circle $V_6$ survivor, \texttt{CE-10}, is
+certified with zero axioms. Computationally, \texttt{CE-10}---together with all 48 tested
+$D=2$ configurations and all 500 tested $D=3$ configurations---collapses inside $0<r<2$
+to an explicit two-colored unit equilateral triangle through the proved transverse
+four-color exclusion law.
+
+\textbf{Honesty boundary.} The fully unconditional equality
+$\chi_{\mathrm{map}}(\R^2)=7$, obtained by simultaneously removing \texttt{fa},
+\texttt{3col}, and \texttt{(N4)}, and the full Hadwiger--Nelson equality
+$\chi(\R^2)=7$ remain open. Section~8 isolates the remaining global barriers.
+\end{abstract}
+
+\begin{statusbox}{Evidence grading and honesty boundary}
+This paper uses five evidence labels: \tagproof{} for statements proved by the Lean~4 kernel
+and anchored in compiled modules \texttt{F01--F15}; \tagsketch{} for proof sketches;
+\tagcomp{} for independently reproducible Python oracle output; \taganal{} for structural
+or order-of-magnitude analysis; and \tagconj{} only for open ultimate goals.
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt]
+  \item \textbf{Absolute boundary.} This paper does \textbf{not} claim a proof of the fully
+  unconditional equality $\chi_{\mathrm{map}}(\R^2)=7$ (simultaneously removing
+  \texttt{fa}, \texttt{3col}, and \texttt{(N4)}) or of the full Hadwiger--Nelson conjecture
+  $\chi(\R^2)=7$. Draft lemmas that did not enter Lean~4 verification, including exploratory
+  all-$V_4$ arguments, are excluded from the proof claims.
+  \item \textbf{Statement fidelity.} Section~7 audits the semantic equivalence between the
+  human-readable statements and the Lean~4 definitions and records the complete
+  \texttt{\#print axioms} report for all 64 public theorems.
+  \item \textbf{Consolidation note.} This English edition consolidates the manuscript,
+  bibliography, figures, Lean theorem index, oracle inventory, counterexample archive, and
+  code/reproducibility material into a single document. The oracle count has been harmonized
+  to 35 scripts, matching the enumerated inventory in Appendix~B.
+\end{itemize}
+\end{statusbox}
+
+\tableofcontents
+\vspace{4pt}
+
+\section{Introduction: audit of Sokolov--Voronov and the two pathologies}
+
+\subsection{Map colorings and the central question}
+A proper $k$-coloring of the plane is a map $c:\R^2\to\{1,\dots,k\}$ such that
+$\|x-y\|=1$ implies $c(x)\ne c(y)$. Under successively stronger geometric and measure-theoretic
+regularity assumptions, the classical chromatic numbers satisfy
+\cite{deGrey2018,exoo2020,falconer1981,woodall1973,townsend2005,coulson2004,soifer2009,sokolov2026}
+\[
+5\le \chi(\R^2)\le\chi_{\mathrm{mes}}(\R^2)\le
+\chi_{\mathrm{map}}(\R^2)\le\chi_{\mathrm{poly}}(\R^2)=7.
+\]
+Building on Voronov's complementary-curve index theory for forbidden distance intervals
+\cite{voronov2024}, Sokolov and Voronov \cite{sokolov2026} proved
+$\chi_{\mathrm{poly}}(\R^2)=7$ for polygonal maps and
+$\chi_{\mathrm{map+fa+3col}}(\R^2)=7$ for locally finite Jordan maps under two additional
+regularity conditions:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Condition 5 (\texttt{fa}, forbidden arcs).} Every region boundary meets every
+  unit circle in only finitely many points.
+  \item \textbf{Condition 6 (\texttt{3col}).} There is no trichromatic vertex of degree at
+  least four.
+\end{itemize}
+Their Question~2 asks whether a locally finite planar map still requires at least seven
+colors when boundaries may contain unit circular arcs and when trichromatic vertices of
+degree at least four---and potentially vertices incident to at least four colors---are allowed.
+
+\subsection{Decomposition of \texttt{(fa)} into \texttt{P1} and \texttt{P2}
+\taganal{}+\tagproof{}+\tagcomp{}}
+A line-by-line audit of the Sokolov--Voronov source shows that \texttt{(fa)} bundles together
+two topologically different pathologies.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Pathology \texttt{P1}: boundaries containing unit arcs.}
+  Some color boundary contains a nondegenerate open arc of a unit circle $\omega(c)$.
+  Module \texttt{F05} proves that, for any injective curve $\gamma:D\to\R^2$, the set of
+  centers $c$ for which $\gamma$ maps a nondegenerate open interval into $\omega(c)$ is at
+  most countable: if intervals for two distinct centers overlapped, three distinct points of
+  the overlap would lie in the intersection of two distinct circles, which contains at most
+  two points. Thus any step that merely chooses a generic center inside an open region can
+  avoid \texttt{P1} by passing to a dense complement. The genuinely rigid case is a unit arc
+  whose center is forced to be a map vertex; these are the SS-arcs studied below.
+
+  \item \textbf{Pathology \texttt{P2}: wild infinitely oscillating boundaries.}
+  Even without unit arcs, a locally finite Jordan arc may oscillate like $y=x\sin(1/x)$ near
+  a vertex or interior point. Oracle~3A verifies computationally that this curve meets an
+  uncountable family of unit circles through the origin, with tangent slopes $|k|<1$,
+  infinitely often on $[x_{\min},0.1]$; the intersection counts diverge as
+  $[30,316,3180]$ for $x_{\min}=10^{-2},10^{-3},10^{-4}$. This destroys both the assertion
+  that a unit circle decomposes into finitely many monochromatic arcs and the piecewise-linear
+  definition of the complementary-curve index $\operatorname{Ind}(\gamma)$.
+\end{enumerate}
+
+\subsection{Order-of-magnitude audit of alternative tools \taganal{}}
+Three possible cross-field approaches were audited before the main construction.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Area density and Fourier autocorrelation bounds are insufficient.}
+  Croft's tortoise \cite{croft1967} gives a connected diameter-$\le1$ monochromatic map
+  region of density $0.22936$, already with $6(0.22936)=1.376>1$. The general upper bound of
+  Ambrus et al. \cite{ambrus2023} for monochromatic unit-distance-free sets is $0.2470$.
+  More decisively, Parts \cite{parts2020} constructed a polygonal partial 6-coloring with a
+  positive forbidden interval $[1-\varepsilon,1+\varepsilon]$ covering $99.9857\%$ of the
+  plane, leaving an uncolored gap of only $1/6997\approx0.000143$. Coarse area averages and
+  monochromatic autocorrelation/Fourier semidefinite bounds therefore cannot cross this gap.
+
+  \item \textbf{Borsuk--Ulam dimension audit.}
+  The configuration space of planar unit segments,
+  $E=\{(x,y)\in\R^2\times\R^2:\|x-y\|=1\}\cong\R^2\times S^1$, has fiber homotopy dimension
+  $k=1$. For the boundary $\partial\Delta^{c-1}\cong S^{c-2}$ of the $c$-color barycentric
+  nerve, a $\Z/2$-equivariant obstruction $S^k\to S^m$ is nontrivial only when
+  $k\ge m=c-2$. Hence $c=6$ ($m=4>1$) and $c=4$ ($m=2>1$) admit no such obstruction; only
+  $c=3$ ($m=1=k$) reaches the critical dimension, where the obstruction is the winding number
+  of a map $S^1\to S^1$.
+
+  \item \textbf{Hausdorff-dimension phase transition after removing \texttt{fa}.}
+  Deleting an $\varepsilon$-neighborhood $N_\varepsilon(\mathcal B)$ of all boundaries from a
+  locally finite map leaves a partial 6-coloring for the forbidden interval
+  $(1-2\varepsilon,1+2\varepsilon)$. Under \texttt{fa}, only neighborhoods of zero-dimensional
+  vertices need be removed, with area $\Omega(\varepsilon^2)$. Without \texttt{fa}, neighborhoods
+  of one-dimensional unit arcs must be removed, with area $\Omega(\varepsilon)$, so an
+  $O(\varepsilon^{-2})$ grid union bound degenerates to $\Theta(\varepsilon^{-1})$. This explains
+  why fixed-cell oracle subdivisions---square tori, polar annuli, and the 80-face
+  flower-of-life intermediate-value subdivision---become unsatisfiable inside $B(0,2.2)$,
+  while general continuous maps may bend their boundaries at every scale.
+\end{enumerate}
+
+\section{Preconnected, cusp-safe foundations (\texttt{F01--F04}; 18 theorems)}
+
+\subsection{\texttt{CE-1}: the discrete-bubble trap and honest preconnectedness \tagproof{}}
+Naively, if $u\in\cl U$ and $U$ is unit-distance-free, one might expect $U$ not to approach a
+point $v\in\omega(u)$ from both inside and outside the unit circle. The explicit discrete-bubble
+counterexample \texttt{CE-1},
+\[
+U=\bigcup_k B(2^{-k}\sqrt2,r_k^3)\cup\bigcup_m B(1\pm2^{-m},s_m^3),
+\]
+shows that this is false without local preconnectedness of the inner and outer branches:
+$U$ can be unit-distance-free while approaching $(1,0)$ from both sides. All local geometric
+results below therefore assume preconnected monochromatic patches. The arguments use only
+Euclidean inner-product algebra, with no trigonometric functions, no boundary smoothness, and
+no exclusion of zero-angle cusps.
+
+\subsection{Six basic exclusion and direction-locking theorems (\texttt{F01}) \tagproof{}}
+Let $U\subseteq\R^2$ satisfy \texttt{UnitFree U}, meaning that no two points of $U$ are at
+distance exactly one. The following results are proved in
+\texttt{MapChromatic\_F01\_Foundations.lean}.
+
+\begin{theorem}[Open-sphere exclusion, diameter bound, and no straddling; \texttt{F01.1--F01.3}]
+\label{thm:f01-basic}
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item If $U$ is open, $u\in\cl U$, and $\|v-u\|=1$, then $v\notin U$.
+  \item If $R\subseteq U$ is preconnected, then $\|x-y\|\le1$ for all $x,y\in R$; in fact the
+  inequality is strict for distinct points in the same unit-free patch.
+  \item If $R\subseteq U$ is preconnected and $z\in\cl U$, there do not exist $p,q\in R$ with
+  $\|p-z\|<1<\|q-z\|$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) If $v\in U$, choose $r>0$ with $B(v,r)\subseteq U$ and $u'\in U\cap B(u,r)$. Then
+$v':=v+(u'-u)\in U$ and $\|v'-u'\|=\|v-u\|=1$, contradicting unit-freeness.
+(2) If $\|x-y\|>1$, the continuous function $w\mapsto\|w-x\|$ on the preconnected set $R$
+takes values $0$ and $>1$, hence also $1$, a contradiction.
+(3) Apply the intermediate value theorem to $w\mapsto\|w-z\|$ on $R$, approximating $z$ from
+$U$ first if $z$ lies only in the closure.
+\end{proof}
+
+\begin{theorem}[Cusp-safe same-color pinch impossibility; \texttt{F01.4}]
+\label{thm:f01-pinch}
+Let $U$ be open and unit-distance-free, $u\in\cl U$, and $v\in\omega(u)$. There do not exist
+preconnected sets $R_{\mathrm{in}},R_{\mathrm{out}}\subseteq U$ such that
+$R_{\mathrm{in}}$ contains a point $p_{\mathrm{in}}$ with
+$\|p_{\mathrm{in}}-u\|<1$ and $v\in\cl{R_{\mathrm{in}}}$, while
+$R_{\mathrm{out}}$ contains a point $p_{\mathrm{out}}$ with
+$\|p_{\mathrm{out}}-u\|>1$ and $v\in\cl{R_{\mathrm{out}}}$.
+\end{theorem}
+\begin{proof}
+Put $\delta=\min(1-\|p_{\mathrm{in}}-u\|,\|p_{\mathrm{out}}-u\|-1)>0$ and
+$W=U\cap B(u,\delta)$. Since $u\in\cl U$, $W$ is a nonempty open set and therefore is not
+contained in $\omega(v)$. Choose $x\in W$ with $\|v-x\|\ne1$. Then
+\[
+\|p_{\mathrm{in}}-x\|<1<\|p_{\mathrm{out}}-x\|.
+\]
+If $\|v-x\|<1$, choose $q_{\mathrm{out}}\in R_{\mathrm{out}}$ sufficiently close to $v$ that
+$\|q_{\mathrm{out}}-x\|<1$, contradicting Theorem~\ref{thm:f01-basic}(3). If
+$\|v-x\|>1$, choose $q_{\mathrm{in}}\in R_{\mathrm{in}}$ sufficiently close to $v$ that
+$\|q_{\mathrm{in}}-x\|>1$, again contradicting Theorem~\ref{thm:f01-basic}(3).
+\end{proof}
+
+\begin{definition}[Cluster direction]
+A unit vector $\theta\in S^1$ is a cluster direction of $U$ at $u$, written
+$\operatorname{DirAt}(u,U,\theta)$, if for every $\varepsilon>0$ there exist
+$r\in(0,\varepsilon)$ and $z\in U$ such that $\|z-(u+r\theta)\|<r\varepsilon$.
+\end{definition}
+
+\begin{theorem}[Inner and outer half-space direction locks \texttt{B1/B2}; \texttt{F01.5--F01.6}]
+\label{thm:f01-b1b2}
+Let $U$ be unit-distance-free, $v\in\omega(u)$, and
+$\operatorname{DirAt}(u,U,\theta)$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{B1.} If a preconnected inner patch $R_{\mathrm{in}}\subseteq U$ contains a
+  point at distance $<1$ from $u$ and satisfies $v\in\cl{R_{\mathrm{in}}}$, then
+  $\langle\theta,v-u\rangle\ge0$.
+  \item \textbf{B2.} If a preconnected outer patch $R_{\mathrm{out}}\subseteq U$ contains a
+  point at distance $>1$ from $u$ and satisfies $v\in\cl{R_{\mathrm{out}}}$, then
+  $\langle\theta,v-u\rangle\le0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For B1, suppose $\langle\theta,v-u\rangle=-\eta<0$. Choose $\varepsilon$ sufficiently small
+and $z\in U$ with $\|z-(u+r\theta)\|<r\varepsilon$ for some $0<r<\varepsilon$. Expansion gives
+$\|v-z\|^2=1+2r\eta+r^2+O(r\varepsilon)>1$, while the inner point $p_{\mathrm{in}}$ satisfies
+$\|p_{\mathrm{in}}-z\|<1$. A point of $R_{\mathrm{in}}$ sufficiently close to $v$ then
+straddles distance one from $z$, contradicting Theorem~\ref{thm:f01-basic}(3). B2 is symmetric.
+\end{proof}
+
+\subsection{Local rigidity extensions: \texttt{F02--F04} (12 theorems) \tagproof{}}
+Modules \texttt{F02--F04} add the following local rigidity and benchmark results.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Non-antipodal two-sided arc exclusion and tangent cusps (\texttt{F02}).}
+  If $U_1$ lies inside and $U_2$ outside at two non-antipodal points of $\omega(u)$, then
+  $U_1$ and $U_2$ have no common cluster direction at $u$; consequently, the two-sided arcs at
+  a degree-four, four-color vertex belong to opposite color pairs. Two externally tangent unit
+  circles with centers satisfying $u_1+u_2=2v$ have a common exterior cusp crossing both sides
+  of $\omega(u)$. The companion reflection $u'=v+w-u$ satisfies the exact linear advance
+  identity $\langle n,u'-u\rangle=\langle n,v-u\rangle+\langle n,w-u\rangle$.
+
+  \item \textbf{$60^\circ$ inner-sector span and one-point extinction of the fixed wheel
+  \texttt{CE-2} (\texttt{F03}).}
+  A preconnected inner patch meets $\omega(u)$ in a set of chord length at most one, hence of
+  angular span at most $60^\circ$. For the fixed six-color wheel \texttt{CE-2}, once the outer
+  radius satisfies $r_0\ge5/4$, the single point $p_*=(9/5,0)$ has a unit circle meeting all
+  six colors through six explicit algebraic witnesses $q_0,\dots,q_5$. The same module verifies
+  the six-segment witness \texttt{CE-3} for the one-circle free-arc threshold $\Theta_*=6$.
+
+  \item \textbf{Two-circle transversality and reduction $V_4^{(d)}\to C_4$ (\texttt{F04}).}
+  A second unit circle crosses $\omega(u)$ on both sides of an equilateral intersection and
+  enters every open cone at the center with strictly positive curvature, killing \texttt{CE-3}.
+  The one-dimensional two-circle witness \texttt{CE-4} is formalized and later corrected to
+  \texttt{CE-7} after Oracle~4B detected a two-dimensional same-type-arc self-conflict. Finally,
+  a four-color vertex of arbitrary degree $d\ge5$ whose color-adjacency graph contains $C_4$
+  reduces, for nonadjacent color pairs, to the two diagonals of $V_4^{(4)}$.
+\end{itemize}
+
+\section{Continuous barycentric nerve map and unconditional topological engine
+(\texttt{F05--F08}; 13 theorems)}
+
+\subsection{Sokolov--Voronov Lemma~5 without \texttt{fa}, \texttt{3col}, or local finiteness
+(\texttt{F06}) \tagproof{}}
+
+\begin{theorem}[Compact disk-erasure step; \texttt{F06.1}]
+Let $U\subseteq\R^2$ be open and unit-distance-free, and suppose
+$\omega(x)\cap\cl U=\varnothing$. Then there exists $\delta\in(0,1/2)$ such that
+$U\cup B(x,\delta)$ remains open and unit-distance-free.
+\end{theorem}
+\begin{proof}
+The compact circle $\omega(x)$ has strictly positive minimum distance $m$ from the closed set
+$\cl U$. Take $\delta=\min(1/3,m/2)$. If $p\in B(x,\delta)$ and $q\in U$ satisfied
+$\|p-q\|=1$, then $\|q-x\|\in(1-\delta,1+\delta)$. Radial projection of $q$ to
+$v\in\omega(x)$ would give $\|v-q\|=|1-\|q-x\||<\delta\le m/2<m$, contradicting the definition
+of $m$.
+\end{proof}
+
+\noindent\textbf{Corollary (saturation on bounded balls).}
+In a locally finite map, repeatedly recoloring sufficiently small disks around vertices
+$u$ satisfying $\omega(u)\cap\cl{U_c}=\varnothing$ terminates after finitely many steps on any
+bounded ball $B(0,R)$. The residual high-color or high-degree vertices therefore satisfy the
+six-color saturation law \texttt{SAT-6}:
+$\omega(u)\cap\cl{U_c}\ne\varnothing$ for every color $c$.
+
+\begin{theorem}[Unconditional Sokolov--Voronov Lemma~5; \texttt{F06.2}]
+\label{thm:uncond-sv-l5}
+Let $c:\R^2\to\mathrm{Fin}\,6$ be an arbitrary proper coloring, with no \texttt{fa},
+\texttt{3col}, local-finiteness, or Jordan hypothesis. Let $U_1\subseteq c^{-1}(a)$ and
+$U_2\subseteq c^{-1}(b)$. There do not exist points $x,y$ with $\|x-y\|=1$ such that
+$y\in\cl{U_1}\cap\cl{U_2}$ and some balls $B(x,r)$ and $B(y,r)$, $r>0$, contain only the
+colors $\{a,b\}$.
+\end{theorem}
+\begin{proof}
+Assume $c(x)=a$, exchanging $a$ and $b$ if necessary. Put $v=y-x$, let
+$f=(-v_1,v_0)$, and choose $s_0=\min(r/4,1/2)$ and $t=s_0/2$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item Parameterize an arc of $\omega(x)\cap B(y,r)$ by
+  $\gamma(s)=x+\sqrt{1-s^2}\,v+sf$, $s\in[-s_0,s_0]$. Since $\|\gamma(s)-x\|=1$ and
+  $c(x)=a$, while $B(y,r)$ contains only colors $a,b$, the entire arc has color $b$.
+  \item On $\omega(y)\cap B(x,r)$ take $z_0=x+a_tv+tf$, where
+  $a_t=1-\sqrt{1-t^2}\in(0,t^2]$. Then $a_t^2+t^2=2a_t$ and $\|z_0-y\|=1$.
+  \item Direct expansion gives
+  \[
+  \|z_0-\gamma(s)\|^2
+  =(a_t-\sqrt{1-s^2})^2+(t-s)^2
+  =1+2a_t(1-\sqrt{1-s^2})-2ts.
+  \]
+  At $s=s_0$ this is $<1$; at $s=-s_0$ it is $>1$.
+  \item Choose a small ball $B(z_0,\eta)\subseteq B(x,r)$ such that every $p$ in the ball still
+  satisfies $\|p-\gamma(s_0)\|<1<\|p-\gamma(-s_0)\|$. By continuity, $\omega(p)$ meets the
+  all-$b$ arc $\gamma$, so every point of $B(z_0,\eta)$ has color $a$. Since
+  $y\in\cl{U_1}$, choose $y'\in U_1\cap B(y,\eta)$ and set $p=z_0+(y'-y)$. Then
+  $\|p-y'\|=\|z_0-y\|=1$ and $c(p)=c(y')=a$, a contradiction.
+\end{enumerate}
+\end{proof}
+
+Module \texttt{F06.3} strengthens Sokolov--Voronov Proposition~6 unconditionally: along the
+perpendicular line $q(s)=y+sf$, explicit witnesses
+$p_b(s)=x+sf$ and $p_a(s)=x+(1-\sqrt{1-s^2})(y-x)$ show that if $x$ is locally bichromatic
+along $\omega(y)$, then a third color accumulates at $y$ from both inside and outside the unit
+circle.
+
+\subsection{Eliminating \texttt{P2}: nerve map, universal cover, and tripod (\texttt{F07--F08})
+\tagproof{}}
+
+\begin{definition}[Open three-color nerve domain and barycentric nerve map; \texttt{F07}]
+For distinct colors $a,b,c\in\mathrm{Fin}\,6$ and nonempty open monochromatic regions
+$U_i\subseteq c^{-1}(i)$ satisfying $z\in\cl{U_{c(z)}}$ for every $z$, define
+\[
+X_{abc}=\left\{x\in\R^2:
+(\forall k\notin\{a,b,c\},\ x\notin\cl{U_k})\ \wedge\
+\neg\bigl(x\in\cl{U_a}\cap\cl{U_b}\cap\cl{U_c}\bigr)\right\}
+\]
+and $\Phi_{abc}:X_{abc}\to\partial\Delta^2\subset\R^3$ by
+\[
+\Phi_{abc}(x)=
+\frac{(d(x,\cl{U_a}),d(x,\cl{U_b}),d(x,\cl{U_c}))}
+{d(x,\cl{U_a})+d(x,\cl{U_b})+d(x,\cl{U_c})}.
+\]
+\end{definition}
+
+\begin{theorem}[\texttt{P2}-independent continuous nerve separation; \texttt{F07.1--F07.3}]
+\label{thm:f07-nerve}
+The set $X_{abc}$ is open; $\Phi_{abc}$ is continuous on $X_{abc}$ with image in
+$\partial\Delta^2\cong S^1$; and for all $x,y\in X_{abc}$,
+\[
+\|x-y\|=1\quad\Longrightarrow\quad \Phi_{abc}(x)\ne\Phi_{abc}(y).
+\]
+\end{theorem}
+\begin{proof}
+The denominator is positive because $x$ is not in all three closures, so $\Phi_{abc}$ is
+continuous. At least one coordinate vanishes, hence the image lies in $\partial\Delta^2$.
+If $\|x-y\|=1$ and $\Phi_{abc}(x)=\Phi_{abc}(y)$, then $x$ and $y$ have the same zero-coordinate
+set among $\{a,b,c\}$. With exactly one zero coordinate, both points have the same color,
+contradicting properness. With exactly two, both have neighborhoods containing only those two
+colors and one lies in the intersection of the corresponding closures, contradicting
+Theorem~\ref{thm:uncond-sv-l5}.
+\end{proof}
+
+Module \texttt{F08} defines the explicit 3-periodic universal cover
+$\pi:\R\to\partial\Delta^2$. Writing $r(t)=t-3\lfloor t/3\rfloor\in[0,3)$,
+\[
+\pi(t)=
+\begin{cases}
+(0,1-r,r), & 0\le r<1,\\
+(r-1,0,2-r), & 1\le r<2,\\
+(3-r,r-2,0), & 2\le r<3,
+\end{cases}
+\qquad
+\pi(s)=\pi(t)\iff s-t\in3\Z.
+\]
+For a continuous curve $\gamma:[0,1]\to X_{abc}$ with continuous lift $f$ satisfying
+$\pi\circ f=\Phi_{abc}\circ\gamma$, define the integer color-winding index
+$\operatorname{Ind}_{\Z}(f)=\lfloor f(1)\rfloor-\lfloor f(0)\rfloor$.
+
+\begin{theorem}[Band lemma without \texttt{fa} and unconditional tripod impossibility;
+\texttt{F08.2--F08.4}]
+\label{thm:f08-tripod}
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
+  \item Let $\gamma_1,\gamma_2:[0,1]\to X_{abc}$ satisfy
+  $\|\gamma_1(t)-\gamma_2(t)\|=1$ for all $t$, with monochromatic endpoints. Then
+  $F(t)=f_1(t)-f_2(t)$ avoids $3\Z$ and is confined to one open band $(3k,3k+3)$. Endpoint
+  color separation forces the endpoint floor differences into $\{3k+1,3k+2\}$, hence
+  \[
+  |\operatorname{Ind}_{\Z}(f_1)-\operatorname{Ind}_{\Z}(f_2)|\le1.
+  \]
+  \item There are no three continuous curves $\gamma_1,\gamma_2,\gamma_3$ in $X_{abc}$,
+  with monochromatic endpoints of different colors, forming a reversed complementary tripod
+  $\gamma_1(1-\cdot)\sim\gamma_2$, $\gamma_2(1-\cdot)\sim\gamma_3$, and
+  $\gamma_3(1-\cdot)\sim\gamma_1$. Reversal negates the index, so the band lemma would require
+  three nonzero integers to be pairwise oppositely signed in the cyclic sense, which is
+  impossible.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1-nerve-tripod.png}
+  \caption{\textbf{Continuous barycentric nerve map and universal-cover winding engine
+  (\texttt{F07--F08}).} Left: the nerve map
+  $\Phi_{abc}:X_{abc}\to\partial\Delta^2\cong S^1$ and its \texttt{P2}-independent
+  unit-distance separation law. Right: even for wild oscillating boundaries, the lift difference
+  $F(t)=f_1(t)-f_2(t)$ remains in a single period band $(3k,3k+3)$, forcing
+  $|\operatorname{Ind}_{\Z}(f_1)-\operatorname{Ind}_{\Z}(f_2)|\le1$ and excluding the tripod.}
+  \label{fig:nerve}
+\end{figure}
+
+\section{Peak~A closure: \texttt{(N4)} with zero \texttt{fa}, \texttt{3col}, and \texttt{P2}
+(\texttt{F09, F12, F14, F15.1})}
+
+This section closes Peak~A without assuming \texttt{fa}, \texttt{3col}, absence of
+\texttt{P2}, or boundary smoothness. The additional hypothesis is \texttt{(N4)}: no point
+$w\in\R^2$ lies simultaneously in the closures of four distinct monochromatic regions.
+
+\subsection{Extended three-color domain and the exact M-2 dichotomy (\texttt{F09}) \tagproof{}}
+Define the extended three-color nerve domain
+\[
+\widetilde X_{abc}=
+\left\{x\in\R^2:
+(x\in\cl{U_a}\cup\cl{U_b}\cup\cl{U_c})\wedge
+\neg\bigl(x\in\cl{U_a}\cap\cl{U_b}\cap\cl{U_c}\bigr)\right\}.
+\]
+Then $X_{abc}\subseteq\widetilde X_{abc}$, and $\widetilde X_{abc}$ also contains breakpoints
+touching one or two of $\{a,b,c\}$ and four-color vertices.
+
+\begin{theorem}[Continuous Path~II theorems M-1--M-3; \texttt{F09.1--F09.3}]
+\label{thm:f09-ext}
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
+  \item \textbf{M-1.} $\Phi_{abc}$ is continuous on all of $\widetilde X_{abc}$ and maps into
+  $\partial\Delta^2$.
+  \item \textbf{M-2.} Let $x\in\widetilde X_{abc}$, $y\in X_{abc}$, and $\|x-y\|=1$. If
+  $\Phi_{abc}(x)=\Phi_{abc}(y)$, then for some distinct $p,q\in\{a,b,c\}$ the predicate
+  \texttt{OnOpenSSArc U x y p q} holds: $x,y\in\cl{U_p}\cap\cl{U_q}$, some ball $B(y,r)$
+  avoids the other four color closures, and the open arc $\omega(x)\cap B(y,r)$ avoids
+  $U_p\cup U_q$. In particular, if $x$ touches only one of $\{a,b,c\}$, then
+  $\Phi_{abc}(x)\ne\Phi_{abc}(y)$ unconditionally.
+  \item \textbf{M-3.} For complementary curves
+  $\gamma_1,\gamma_2:[0,1]\to\widetilde X_{abc}$ avoiding M-2 open-SS-arc collisions at every
+  time, with monochromatic endpoints in $X_{abc}$,
+  $|\operatorname{Ind}_{\Z}(f_1)-\operatorname{Ind}_{\Z}(f_2)|\le1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part (1) follows as in Theorem~\ref{thm:f07-nerve}. For (2), equality of nerve values implies
+that $x$ and $y$ share the same zero-coordinate set $Z\subseteq\{a,b,c\}$, with $|Z|\in\{1,2\}$.
+If $Z=\{p\}$, a ball around $y$ is entirely color $p$; translating a nearby point of $U_p$ to
+$x$ produces a monochromatic unit pair. Hence $|Z|=2$, and the definition of $X_{abc}$ together
+with Theorem~\ref{thm:f01-basic}(1) gives \texttt{OnOpenSSArc}. Part (3) follows from (2) and
+the covering-lift argument of \texttt{F08}.
+\end{proof}
+
+\subsection{Double-cone exclusion and the three \texttt{(N4)} closure theorems
+(\texttt{F12, F14, F15.1}) \tagproof{}}
+
+\begin{theorem}[Open double-cone exclusion and absence of SS-arcs without \texttt{fa};
+\texttt{F12.1--F12.2}]
+\label{thm:f12-cone}
+If $\operatorname{DirAt}(p,U)$ contains a positively spanning unit triple
+$c_1v_1+c_2v_2+c_3v_3=0$ with $c_i>0$ and $v_1,v_2$ spanning $\R^2$---in particular, if it
+contains an open double cone around some unit direction $\pm e$---then no preconnected inner or
+outer patch $R\subseteq U$ accumulates at any point of $\omega(p)$. For a saturated trichromatic
+vertex $p\in V_3$, this forbids every open $H_p|H_p$ SS-arc on $\omega(p)$ without \texttt{fa}.
+\end{theorem}
+\begin{proof}
+For an open double cone around $\pm e$ and $f\perp e$, take
+$\varepsilon=\min(\delta/4,1/2)$, $r=\sqrt{1+\varepsilon^2}$, $c=r^{-1}$, and
+$v_1=c(e+\varepsilon f)$, $v_2=c(e-\varepsilon f)$, $v_3=-e$. Then
+$v_1+v_2+2cv_3=0$. If $R\subseteq U$ accumulated at $v\in\omega(p)$, Theorem~\ref{thm:f01-b1b2}
+would force all $\langle v_i,v-p\rangle$ to have one sign. The positive linear relation then
+forces $\langle v_1,v-p\rangle=\langle v_2,v-p\rangle=0$, hence $v=p$, contradicting
+$\|v-p\|=1$.
+\end{proof}
+
+\begin{theorem}[Peak~A \texttt{(N4)} closure with zero \texttt{fa}/\texttt{3col}/\texttt{P2};
+\texttt{F14, F15.1}]
+\label{thm:peakA-closure}
+Assume \texttt{(N4)}. For every complementary partition
+$\{a,b,c\}\sqcup\{d,e,f\}=\mathrm{Fin}\,6$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
+  \item \textbf{No $3+3$ rhombus.} No point touches two distinct colors from $\{a,b,c\}$ and
+  two distinct colors from $\{d,e,f\}$. Thus two disjoint-type $V_3$ vertices cannot share an
+  unavoidable breakpoint.
+  \item \textbf{Breakpoints are M-2-collision-free.} Every unavoidable breakpoint touching at
+  least two colors from $\{d,e,f\}$ and at least one from $\{a,b,c\}$ touches exactly one color
+  from $\{a,b,c\}$. It therefore lies in $\widetilde X_{abc}$, satisfies no
+  \texttt{OnOpenSSArc} predicate, and has nerve value different from every
+  $y\in X_{abc}$ at unit distance.
+  \item \textbf{Cross-breakpoint band lemma and tripod exclusion.} For complementary curves in
+  $\widetilde X_{abc}$ with at most one endpoint at an \texttt{(N4)} unavoidable breakpoint at
+  any time, $|\operatorname{Ind}_{\Z}(f_1)-\operatorname{Ind}_{\Z}(f_2)|\le1$. Consequently,
+  three curves satisfying \texttt{N4CompPairRegular} cannot form a tripod. This closes the
+  Sokolov--Voronov Lemma~17 step without \texttt{fa}, \texttt{3col}, or \texttt{P2}.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Two colors from each side would be four distinct colors at one point, contradicting
+\texttt{(N4)}. (2) The same argument shows that such a breakpoint touches exactly one color from
+$\{a,b,c\}$; Theorem~\ref{thm:f09-ext}(2) then excludes M-2 collisions. (3) Insert (2) into
+M-3 to obtain the cross-breakpoint band lemma. Applying it cyclically to the reversed arms of a
+tripod gives three inequalities incompatible with nonzero endpoint indices.
+\end{proof}
+
+\section{Peak~B ($\le4$-color maps): sharp single-circle and multipoint frontiers
+(\texttt{F10--F13, F15.4})}
+
+Allowing four-color vertices $u\in V_4$, with center colors $H_u=\{0,1,2,3\}$ and remaining
+colors $M_u=\{4,5\}$, permits open SS-arcs on $\omega(u)$: arcs with an $H_u$ color on one side
+and a non-$H_u$ color on the other. This section determines the sharp local bounds.
+
+\subsection{Universal SS-arc rigidity: endpoints in $V_{\ge3}$ and length $<60^\circ$
+(\texttt{F13.1--F13.2}) \tagproof{}}
+
+\begin{theorem}[Maximal SS-arc endpoint law; \texttt{F13.1}]
+If $\operatorname{DirAt}(u,U_a,\theta_a)$ with $\langle\theta_a,q-u\rangle>0$ and
+$\operatorname{DirAt}(u,U_b,\theta_b)$ with $\langle\theta_b,q-u\rangle<0$ for
+$q\in\omega(u)$, then no preconnected outer patch in $U_a$ and no preconnected inner patch in
+$U_b$ accumulates at $q$. Hence a maximal open $a|b$ SS-arc cannot terminate at a bichromatic
+point; both endpoints lie in $V_{\ge3}$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:f01-b1b2} would require
+$\langle\theta_a,q-u\rangle\le0$ for outer accumulation in $U_a$ and
+$\langle\theta_b,q-u\rangle\ge0$ for inner accumulation in $U_b$, contradicting the strict
+inequalities.
+\end{proof}
+
+\begin{theorem}[Every open SS-arc has angular length strictly less than $60^\circ$;
+\texttt{F13.2}]
+\label{thm:lt60}
+Let $(e,f)$ be an orthonormal basis, $x_0=u+e$, and
+$x_1=u+\frac12e+\frac{\sqrt3}{2}f$, so that $x_0$ and $x_1$ subtend $60^\circ$ at $u$ and are
+at unit distance. If $U_b$ is open and unit-distance-free and $x_1\in\cl{U_b}$, then there is no
+$\rho>0$ for which every point of $B(x_0,\rho)$ outside $\omega(u)$ and on the positive
+$f$-side belongs to $U_b$. Consequently, every open SS-arc has angular length $<60^\circ$.
+\end{theorem}
+\begin{proof}
+Take $t=\rho/4>0$ and the rational circle parameterization
+$\mathrm{co}=(1-t^2)/(1+t^2)$, $\mathrm{si}=2t/(1+t^2)$. Define
+\[
+z(t)=x_1+\left(\tfrac12\mathrm{co}+\tfrac{\sqrt3}{2}\mathrm{si}\right)e+
+\left(-\tfrac{\sqrt3}{2}\mathrm{co}+\tfrac12\mathrm{si}\right)f.
+\]
+Exact algebra gives
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item $\|z(t)-x_1\|^2=1$;
+  \item $\|z(t)-u\|^2=1+(1-\mathrm{co})+\sqrt3\,\mathrm{si}
+  =1+\dfrac{2t^2+2\sqrt3t}{1+t^2}>1$;
+  \item $\langle z(t)-u,f\rangle
+  =\frac{\sqrt3}{2}(1-\mathrm{co})+\frac12\mathrm{si}>0$;
+  \item $\|z(t)-x_0\|^2=2(1-\mathrm{co})=\dfrac{4t^2}{1+t^2}<\rho^2$.
+\end{enumerate}
+Thus $z(t)\in U_b$ and $\|z(t)-x_1\|=1$, contradicting Theorem~\ref{thm:f01-basic}(1).
+\end{proof}
+
+\subsection{Sharp minimum SS-arc multiplicity at $V_4$: $k=0,1$ impossible, $k=2$ tight
+(\texttt{F10, F13.3, F15.4}) \tagproof{}}
+
+\begin{theorem}[Exact minimum SS-arc multiplicity at a four-color vertex]
+\label{thm:v4-multiplicity}
+Let $u\in V_4$ in a $\le4$-color map and let $\Sigma_{SS}(u)$ be the family of maximal open
+SS-arcs on $\omega(u)$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
+  \item \textbf{$k=0$ is impossible.} If $\Sigma_{SS}(u)=\varnothing$, transversality at the
+  hexagonal orbit of an $M_u$-intersection forces the $H_u$ color pairs at adjacent orbit points
+  to be disjoint. After compression through a bijection $\mathrm{Fin}\,4\to\mathrm{Fin}\,4$ to
+  $2^4=16$ Boolean orientations, Lean proves that no four-color B1/B2 admissible arc system
+  covers $S^1$. Hence $\Sigma_{SS}(u)\ne\varnothing$.
+  \item \textbf{$k=1$ is impossible; therefore $|\Sigma_{SS}(u)|\ge2$.}
+  A single SS-arc $J_1$ has length $<60^\circ$ by Theorem~\ref{thm:lt60}, so
+  $\omega(u)\setminus\cl{J_1}$ has length $>300^\circ$ and contains an $M_u$-intersection.
+  Its $60^\circ$ orbit meets $\cl{J_1}$ in at most one point. Even if that point is an endpoint,
+  the remaining four disjointness relations force the same color-pair pattern as in the $k=0$
+  case, reducing to the previous contradiction.
+  \item \textbf{$k=2$ is sharp at the single-circle level.}
+  The configuration \texttt{CE-9A}, found by Oracles~7B-Fast/8A, has two antipodal SS-arcs
+  $J_1=[0^\circ,10^\circ]$ of type $0_{\mathrm{in}}|1_{\mathrm{out}}$ and
+  $J_2=[170^\circ,180^\circ]$ of type $1_{\mathrm{in}}|0_{\mathrm{out}}$, with intersections
+  $60^\circ(0|2)$, $120^\circ(3|1)$, $240^\circ(2|0)$, and $300^\circ(1|3)$.
+  Lean certifies it with zero axioms: it covers all thirty-six $10^\circ$ sectors, each color has
+  admissible width at least $50^\circ$, and it satisfies the irreducible \texttt{(N3)} condition
+  $A_0\cap A_2=A_1\cap A_3=\varnothing$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Multipoint rigidity and refutation of the single-center obstruction \texttt{CE-8}
+(\texttt{F11--F12}) \tagproof{}}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Single-collision band-lemma immunity (\texttt{F11.1--F11.2}).}
+  Since $S^1\setminus\{\theta_*\}$ remains connected, one M-2 collision angle on $\omega(p)$
+  does not break the periodic lift lock. The index still satisfies
+  $6k+2\le m(p)\le6k+4$, hence $|m(p)|\ge2$.
+  \item \textbf{Single-center orbit bound and extinction of \texttt{CE-8}
+  (\texttt{F11.3--F11.5}).}
+  Two-sided M-2 collision caused by one center $u$ requires reversed $c|d$ order at the two
+  intersection points. A 64-orientation machine proof shows that at most three points of any
+  $60^\circ$ orbit can be two-sidedly blocked by the same $u$. Together with \texttt{F10}, this
+  refutes \texttt{CE-8} as a single-center obstruction to the band lemma.
+  \item \textbf{Antipodal lock for multiple centers and at most six centers
+  (\texttt{F12.3--F12.4}).}
+  For a saturated $p\in V_3$, if two four-color vertices $u_1,u_2\in\omega(p)$ are both bad for
+  the same pair $\{a,b\}\subset H_p$, an open double cone for the third color and
+  Theorem~\ref{thm:f12-cone} force $u_2=u_1$ or $u_2=2p-u_1$. Since $H_p$ has only three
+  unordered pairs, $\omega(p)$ carries at most six M-2 centers.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2-ce9a-architecture.png}
+  \caption{\textbf{Sharp Peak~B single-circle frontier and the 15-module Lean~4 architecture.}
+  Left: the zero-axiom two-arc $V_4$ survivor \texttt{CE-9A}; $k=0$ is excluded by
+  \texttt{F10}, $k=1$ by \texttt{F13.3}, and $k=2$ is tight. Right: dependency structure of the
+  64 theorems in \texttt{F01--F15}, the closed Peak~A, and the remaining Peak~B/C global
+  frontiers.}
+  \label{fig:ce9a-dag}
+\end{figure}
+
+\section{Peak~C ($V_6/V_5$): extinction of \texttt{CE-2}, transverse exclusion, and
+\texttt{CE-10}}
+
+The Lean anchors for this section are \texttt{F13.4}, \texttt{F14.4}, and
+\texttt{F15.2--F15.3}; the supporting computations are Oracles~9A--9F.
+
+\subsection{Transverse four-color exclusion (\texttt{F13.4}) \tagproof{}}
+
+\begin{theorem}[Transverse unit-circle crossing excludes four colors; \texttt{F13.4}]
+\label{thm:f13-4}
+Let $0<\|z-u\|<2$, $r=\|z-u\|$, $e=r^{-1}(z-u)$, $f\perp e$, $c=r/2$, $s=\sqrt{1-c^2}$, and
+$w_\pm=u+ce\pm sf$ be the two intersections of $\omega(z)$ and $\omega(u)$. The rational arc
+$p(t)=z+(-c\,\mathrm{co}-s\,\mathrm{si})e+(s\,\mathrm{co}-c\,\mathrm{si})f$ on $\omega(z)$
+through $w_+$ satisfies
+\[
+\|p(t)-w_+\|^2=\frac{4t^2}{1+t^2},\qquad
+\|p(t)-u\|^2=1+\frac{8ct(ct-s)}{1+t^2}.
+\]
+For suitable small positive parameters, $p(t)$ crosses from inside to outside $\omega(u)$ at
+$w_+$, and symmetrically at $w_-$. If $w_\pm$ lie on open SS-arcs $a_\pm|b_\pm$, then
+Theorem~\ref{thm:f01-basic}(1) implies
+$z\notin\cl{U_k}$ for all four colors $k\in\{a_+,b_+,a_-,b_-\}$.
+\end{theorem}
+
+\subsection{Double extinction of \texttt{CE-2}: zero-slack locking and the seven-arc law
+(\texttt{F14.4, F15.2}) \tagproof{}}
+Consider the classical six-arc configuration
+$\texttt{CE-2}=((60k,60k+60):k_{\mathrm{in}}|(k+3)_{\mathrm{out}})_{k=0}^5$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
+  \item \textbf{Outer-crescent zero-slack locking (\texttt{F14.4}).}
+  By Theorem~\ref{thm:f13-4}, the outer crescent at each vertex $v_j=u+e_{60j}$ admits only
+  colors $\{(j+1)\bmod6,(j+4)\bmod6\}$, forcing every $v_j$ to be at least five-color.
+  Exhaustion of the $2^6=64$ outer-crescent choices in Lean shows that 60 choices fail to cover
+  $S^1$, two alternating choices empty a central color class, and the two uniform-chirality
+  choices lock the six central sectors to exactly $60^\circ$ with zero angular slack.
+  \item \textbf{Every $V_6$ vertex requires at least seven SS-arcs (\texttt{F15.2}).}
+  If $m$ open SS-arcs of lengths $L_i$ partition $360^\circ$ and every $L_i<60^\circ$ by
+  Theorem~\ref{thm:lt60}, then $m\ge7$. The $m$ circular vertices span at least two distinct
+  $60^\circ$ orbits. The original six-arc $60^\circ$ configuration \texttt{CE-2} is therefore
+  unconditionally impossible.
+\end{enumerate}
+
+\subsection{New single-circle frontier \texttt{CE-10} and two-dimensional collapse
+\tagproof{}+\tagcomp{}}
+Oracle~9A found the 12-arc, $30^\circ$ configuration
+\[
+\texttt{CE-10}=
+[(0,3),(4,5),(1,2),(3,0),(4,5),(2,1),(3,0),(5,4),(2,1),(0,3),(5,4),(1,2)].
+\]
+Lean module \texttt{F15.3} certifies \texttt{CE-10} with zero axioms. It satisfies:
+(i) every arc has length $30^\circ<60^\circ$ and adjacent inner/outer colors do not repeat;
+(ii) all $60^\circ$-chord color pairs are disjoint; (iii) the six central B1/B2 admissible
+sectors form a nonoverlapping $60^\circ$ covering; and (iv) its $90^\circ$ quasi-periodicity
+satisfies the outer-crescent locks from \texttt{F13.4} and \texttt{F01.6} at all twelve vertices.
+
+\medskip
+\noindent\textbf{Two-dimensional collapse for $0<r<2$ (Oracles~9B--9E) \tagcomp.}
+Although \texttt{CE-10} survives on one circle, applying Theorem~\ref{thm:f13-4} inside
+$0<r<2$ yields an explicit unit equilateral triangle, with one exterior and two interior
+vertices and angular margin $0.676^\circ$:
+\[
+P_0=(1.28448,0.32026),\quad
+P_1=(0.32321,0.59589),\quad
+P_2=(0.56514,-0.37440).
+\]
+All three vertices admit only the same color pair $\{0,3\}$ under the transverse exclusion law,
+so the pigeonhole principle gives a contradiction. Oracles~9C--9E further report that all
+$D=2$ configurations (48/48), all $D=3$ configurations (500/500), and seven perturbations of
+\texttt{CE-2} collapse in $0<r<2$ to a single two-colored unit equilateral triangle $C_3$.
+Because no general Lean proof for arbitrary nonuniform arc lengths is claimed, this remains
+\tagcomp{}, not \tagproof{}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3-f13-ce10.png}
+  \caption{\textbf{Core $V_6$ progress.} Left: the rational arc $z(t)\in\omega(x_1)$ in
+  \texttt{F13.2} enters $U_b$ and contradicts \texttt{F01.1}, excluding \texttt{CE-2}. Right:
+  the zero-axiom 12-arc $30^\circ$ single-circle survivor \texttt{CE-10} (\texttt{F15.3}),
+  overlaid with the Oracle~9C $\{0,3\}$-only equilateral triangle $P_0P_1P_2$ that kills it in
+  $0<r<2$.}
+  \label{fig:v6-ce10}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4-ce2-annulus.png}
+  \caption{\textbf{Historical comparison.} Left: the fixed \texttt{CE-2} wheel is killed at
+  $r_0\ge5/4$ by the single point $p_*=(9/5,0)$ through six witnesses $q_0,\dots,q_5$
+  (\texttt{F03}). Right: polar-annulus subdivisions (Oracle~4A) and the 80-face flower-of-life
+  strict intermediate-value subdivision (Oracle~8C) become unsatisfiable by $r\le2.05$.}
+  \label{fig:v6-old}
+\end{figure}
+
+\section{Semantic equivalence between the mathematics and the Lean~4 formalization}
+
+This section audits the correspondence between the human-readable statements and the Lean~4
+definitions, with particular attention to definition substitution, vacuous hypotheses, and
+hidden axioms.
+
+\subsection{Core definition map}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.1cm}
+>{\raggedright\arraybackslash}p{5.0cm}
+>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+\textbf{Lean~4 identifier / hypothesis} & \textbf{Lean~4 type expression} &
+\textbf{Mathematical meaning} \\
+\midrule
+\endhead
+\texttt{Plane} & \texttt{EuclideanSpace R (Fin 2)} &
+The Euclidean plane $\R^2$ with the standard $L^2$ norm and inner product. \\
+\texttt{hproper} & \texttt{forall p q, dist p q = 1 -> col p != col q} &
+A proper 6-coloring. \\
+\texttt{hopen / hU\_sub / hobs} &
+\texttt{IsOpen (U i)}, \texttt{z in U i -> col z = i},
+\texttt{forall z, z in closure (U (col z))} &
+Open monochromatic regions densely covering the plane; with \texttt{hproper}, each
+\texttt{U i} is unit-distance-free. \\
+\texttt{ThreeColorDomain U a b c} &
+\texttt{(forall k notin \{a,b,c\}, x notin cl (U k)) and not (x in cl (U a) cap cl (U b) cap cl (U c))} &
+The open three-color nerve domain $X_{abc}$; openness requires neither \texttt{fa} nor local
+finiteness. \\
+\texttt{ExtendedThreeColorDomain} &
+\texttt{(x in cl (U a) cup cl (U b) cup cl (U c)) and not (x in cl (U a) cap cl (U b) cap cl (U c))} &
+The extended domain $\widetilde X_{abc}$, including one- and two-color breakpoints and
+four-color points. \\
+\texttt{NoFourColorVertex U} &
+\texttt{forall w and distinct c1..c4, not (w in intersection of cl (U cj))} &
+Hypothesis \texttt{(N4)}: no point is incident to four or more colors. \\
+\texttt{coverMap : R -> Fin 3 -> R} & 3-periodic piecewise-linear map to $\partial\Delta^2$ &
+The universal cover $\pi:\R\to\partial\Delta^2$, with
+$\pi(s)=\pi(t)\iff s-t\in3\Z$. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection{No hidden regularity hypotheses: selected theorem headers}
+The following three signatures are transcribed from the compiled \texttt{F09}, \texttt{F14}, and
+\texttt{F15} sources. Unicode symbols are normalized to ASCII for typesetting; identifiers,
+hypotheses, and conclusions are unchanged. None contains \texttt{fa}, \texttt{3col}, local
+finiteness, or boundary-smoothness assumptions.
+
+\begin{lstlisting}[language=Lean4]
+theorem extended_nerve_unit_sep_or_ss_arc
+    {col : Plane -> Fin 6}
+    (hproper : forall {p q : Plane}, dist p q = 1 -> col p != col q)
+    {U : Fin 6 -> Set Plane}
+    (hopen : forall i : Fin 6, IsOpen (U i))
+    (hne : forall i : Fin 6, (U i).Nonempty)
+    (hU_sub : forall i : Fin 6, forall {z : Plane}, z in U i -> col z = i)
+    (hobs : forall z : Plane, z in closure (U (col z)))
+    {a b c : Fin 6} (hab : a != b) (hbc : b != c) (hca : c != a)
+    {x y : Plane}
+    (hx : x in ExtendedThreeColorDomain U a b c)
+    (hy : y in ThreeColorDomain U a b c)
+    (hxy : dist x y = 1)
+    (heq : nerveMap U a b c x = nerveMap U a b c y) :
+    OnOpenSSArc U x y a b or OnOpenSSArc U x y b c or
+      OnOpenSSArc U x y c a := by
+
+theorem n4_unavoidable_breakpoint_unconditionally_m2_free
+    {col : Plane -> Fin 6}
+    (hproper : forall {p q : Plane}, dist p q = 1 -> col p != col q)
+    {U : Fin 6 -> Set Plane}
+    (hopen : forall i : Fin 6, IsOpen (U i))
+    (hne : forall i : Fin 6, (U i).Nonempty)
+    (hU_sub : forall i : Fin 6, forall {z : Plane}, z in U i -> col z = i)
+    (hobs : forall z : Plane, z in closure (U (col z)))
+    (hN4 : NoFourColorVertex U)
+    {a b c : Fin 6} (hab : a != b) (hbc : b != c) (hca : c != a)
+    {x : Plane} {q1 q2 : Fin 6}
+    (hqne : q1 != q2)
+    (hq1_out : q1 != a and q1 != b and q1 != c)
+    (hq2_out : q2 != a and q2 != b and q2 != c)
+    (hxq1 : x in closure (U q1)) (hxq2 : x in closure (U q2))
+    (hx_in : x in closure (U a) or x in closure (U b) or
+      x in closure (U c)) :
+    x in ExtendedThreeColorDomain U a b c and
+    (forall y : Plane, not OnOpenSSArc U x y a b and
+      not OnOpenSSArc U x y b c and not OnOpenSSArc U x y c a) and
+    (forall y in ThreeColorDomain U a b c, dist x y = 1 ->
+      nerveMap U a b c x != nerveMap U a b c y) := by
+
+theorem n4_unconditional_tripod_impossibility
+    {col : Plane -> Fin 6}
+    (hproper : forall {p q : Plane}, dist p q = 1 -> col p != col q)
+    {U : Fin 6 -> Set Plane}
+    (hopen : forall i : Fin 6, IsOpen (U i))
+    (hne : forall i : Fin 6, (U i).Nonempty)
+    (hU_sub : forall i : Fin 6, forall {z : Plane}, z in U i -> col z = i)
+    (hobs : forall z : Plane, z in closure (U (col z)))
+    (hN4 : NoFourColorVertex U)
+    {a b c : Fin 6} (hab : a != b) (hbc : b != c) (hca : c != a)
+    {gamma1 gamma2 gamma3 : R -> Plane} {f1 f2 f3 : R -> R}
+    (hgamma1 : forall t in Set.Icc 0 1,
+      gamma1 t in ExtendedThreeColorDomain U a b c)
+    (hgamma2 : forall t in Set.Icc 0 1,
+      gamma2 t in ExtendedThreeColorDomain U a b c)
+    (hgamma3 : forall t in Set.Icc 0 1,
+      gamma3 t in ExtendedThreeColorDomain U a b c)
+    (hend10 : gamma1 0 in ThreeColorDomain U a b c)
+    (hend11 : gamma1 1 in ThreeColorDomain U a b c)
+    (hend20 : gamma2 0 in ThreeColorDomain U a b c)
+    (hend21 : gamma2 1 in ThreeColorDomain U a b c)
+    (hend30 : gamma3 0 in ThreeColorDomain U a b c)
+    (hend31 : gamma3 1 in ThreeColorDomain U a b c)
+    (hf1_cont : ContinuousOn f1 (Set.Icc 0 1))
+    (hf2_cont : ContinuousOn f2 (Set.Icc 0 1))
+    (hf3_cont : ContinuousOn f3 (Set.Icc 0 1))
+    (hlift1 : forall t in Set.Icc 0 1,
+      coverMap (f1 t) = nerveMap U a b c (gamma1 t))
+    (hlift2 : forall t in Set.Icc 0 1,
+      coverMap (f2 t) = nerveMap U a b c (gamma2 t))
+    (hlift3 : forall t in Set.Icc 0 1,
+      coverMap (f3 t) = nerveMap U a b c (gamma3 t))
+    (he10 : forall m : Z, f1 0 != m) (he11 : forall m : Z, f1 1 != m)
+    (he20 : forall m : Z, f2 0 != m) (he21 : forall m : Z, f2 1 != m)
+    (he30 : forall m : Z, f3 0 != m) (he31 : forall m : Z, f3 1 != m)
+    (hdiff1 : col (gamma1 0) != col (gamma1 1))
+    (hdiff2 : col (gamma2 0) != col (gamma2 1))
+    (hdiff3 : col (gamma3 0) != col (gamma3 1))
+    (hcomp12 : forall t in Set.Icc 0 1,
+      dist (gamma1 (1 - t)) (gamma2 t) = 1)
+    (hcomp23 : forall t in Set.Icc 0 1,
+      dist (gamma2 (1 - t)) (gamma3 t) = 1)
+    (hcomp31 : forall t in Set.Icc 0 1,
+      dist (gamma3 (1 - t)) (gamma1 t) = 1)
+    (hreg12 : N4CompPairRegular U a b c gamma1 gamma2)
+    (hreg23 : N4CompPairRegular U a b c gamma2 gamma3)
+    (hreg31 : N4CompPairRegular U a b c gamma3 gamma1) :
+    False := by
+\end{lstlisting}
+
+\subsection{Continuous Euclidean meaning of the discrete kernel certificates
+(\texttt{F15.3, F15.4})}
+In \texttt{F15.3} (\texttt{CE-10}) and \texttt{F15.4} (\texttt{CE-9A}), the unit circle is divided
+into open sectors $I_d=(d\Delta,(d+1)\Delta)$ with midpoint
+$\theta_d=(d+\frac12)\Delta$, where $\Delta=30^\circ$ or $10^\circ$. For a vertex angle
+$\phi_v=v\Delta$, the closed half-plane condition
+$\langle e_\theta,e_{\phi_v}\rangle=\cos(\theta-\phi_v)\ge0$ holds uniformly on $I_d$ exactly
+when the midpoint angular distance satisfies $|\theta_d-\phi_v|_{\bmod360^\circ}<90^\circ$:
+the half-plane boundaries $\phi_v\pm90^\circ$ fall on grid nodes and never split an open sector.
+In doubled-angle integer coordinates this is logically equivalent, sector by sector, to the
+Boolean predicates \texttt{midpointInHalfPlane12Nat} and
+\texttt{midpointInHalfPlane36Nat}. Both theorems are proved by kernel \texttt{decide}, not
+\texttt{native\_decide}, and therefore have empty axiom footprints.
+
+\subsection{Complete \texttt{\#print axioms} audit for the 64 public theorems}
+The joint audit script invokes Lean on all 64 declarations and reports exit code zero, no warnings,
+and no \texttt{sorry}. Every theorem depends only on
+\texttt{\{propext, Classical.choice, Quot.sound\}}, except the final two, which depend on no
+axioms. There is no \texttt{sorryAx}, no \texttt{Lean.ofReduceBool}, and no custom axiom.
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+ 1. unit_sphere_disjoint_of_mem_closure                        : [propext, Classical.choice, Quot.sound]
+ 2. connected_unitFree_dist_le_one                             : [propext, Classical.choice, Quot.sound]
+ 3. connected_cannot_straddle_unit_sphere                      : [propext, Classical.choice, Quot.sound]
+ 4. same_color_pinch_impossibility                             : [propext, Classical.choice, Quot.sound]
+ 5. inner_halfspace_direction_lock                             : [propext, Classical.choice, Quot.sound]
+ 6. outer_halfspace_direction_lock                             : [propext, Classical.choice, Quot.sound]
+ 7. unit_arc_two_sided_disjoint_directions                     : [propext, Classical.choice, Quot.sound]
+ 8. tangent_antipodal_cusps_straddle_unit_circle               : [propext, Classical.choice, Quot.sound]
+ 9. companion_directional_advance                              : [propext, Classical.choice, Quot.sound]
+10. connected_inner_sector_chord_le_one                        : [propext, Classical.choice, Quot.sound]
+11. wheel6_point_r18_hits_all_six_colors                       : [propext, Classical.choice, Quot.sound]
+12. wheel6_r125_no_dense_extension                             : [propext, Classical.choice, Quot.sound]
+13. theta_star_1d_counterexample_up_to_six                     : [propext, Classical.choice, Quot.sound]
+14. equilateral_intersection_straddles_unit_circle             : [propext, Classical.choice, Quot.sound]
+15. tangent_at_center_enters_open_cone                         : [propext, Classical.choice, Quot.sound]
+16. ce3_killed_by_second_circle                                : [propext, Classical.choice, Quot.sound]
+17. ce4_degree1_two_circle_survivor                            : [propext, Classical.choice, Quot.sound]
+18. v4_arbitrary_degree_diagonal_reduction                     : [propext, Classical.choice, Quot.sound]
+19. countable_unit_arc_centers                                 : [propext, Classical.choice, Quot.sound]
+20. countable_unit_arc_centers_family                          : [propext, Classical.choice, Quot.sound]
+21. exists_generic_center                                      : [propext, Classical.choice, Quot.sound]
+22. disk_erasure_step_valid                                    : [propext, Classical.choice, Quot.sound]
+23. unconditional_no_bichromatic_unit_pair                     : [propext, Classical.choice, Quot.sound]
+24. unconditional_bichromatic_forces_third_color_straddling    : [propext, Classical.choice, Quot.sound]
+25. isOpen_threeColorDomain                                    : [propext, Classical.choice, Quot.sound]
+26. nerveMap_continuousOn_and_boundary                         : [propext, Classical.choice, Quot.sound]
+27. nerveMap_ne_of_dist_eq_one                                 : [propext, Classical.choice, Quot.sound]
+28. coverMap_eq_iff                                            : [propext, Classical.choice, Quot.sound]
+29. complementary_lifts_avoid_three_int                        : [propext, Classical.choice, Quot.sound]
+30. continuous_index_diff_le_one                               : [propext, Classical.choice, Quot.sound]
+31. unconditional_tripod_impossibility                         : [propext, Classical.choice, Quot.sound]
+32. threeColorDomain_subset_extended                           : [propext, Classical.choice, Quot.sound]
+33. extended_nerve_continuousOn_and_boundary                   : [propext, Classical.choice, Quot.sound]
+34. extended_nerve_unit_sep_or_ss_arc                          : [propext, Classical.choice, Quot.sound]
+35. extended_band_lemma_unobstructed                           : [propext, Classical.choice, Quot.sound]
+36. crossing_horn_same_side_out_out_contradiction              : [propext, Classical.choice, Quot.sound]
+37. crossing_horn_opposite_in_in_contradiction                 : [propext, Classical.choice, Quot.sound]
+38. parallel_vertical_pair_exact                               : [propext, Classical.choice, Quot.sound]
+39. tilted_unit_pair_exact                                     : [propext, Classical.choice, Quot.sound]
+40. p18_hexagon_4color_impossible                              : [propext, Classical.choice, Quot.sound]
+41. n3_v6_span_sum_ge_360                                      : [propext, Classical.choice, Quot.sound]
+42. n3_v5_span_sum_ge_180                                      : [propext, Classical.choice, Quot.sound]
+43. periodic_single_collision_band_lock                        : [propext, Classical.choice, Quot.sound]
+44. periodic_single_collision_full_band_ge_two                 : [propext, Classical.choice, Quot.sound]
+45. two_sided_m2_same_orientation_forbids_tangents             : [propext, Classical.choice, Quot.sound]
+46. alternating_ss_hexagon_fails_cover                         : [propext, Classical.choice, Quot.sound]
+47. two_sided_m2_orbit_at_most_three                           : [propext, Classical.choice, Quot.sound]
+48. positive_spanning_forbids_unit_sphere_touch                : [propext, Classical.choice, Quot.sound]
+49. open_double_cone_forbids_unit_sphere_touch                 : [propext, Classical.choice, Quot.sound]
+50. same_pair_m2_must_be_antipodal                             : [propext, Classical.choice, Quot.sound]
+51. at_most_six_m2_centers_on_v3_circle                        : [propext, Classical.choice, Quot.sound]
+52. maximal_ss_arc_no_bichromatic_endpoint                     : [propext, Classical.choice, Quot.sound]
+53. ss_arc_angular_length_lt_sixty                             : [propext, Classical.choice, Quot.sound]
+54. single_ss_arc_4color_hexagon_impossible                    : [propext, Classical.choice, Quot.sound]
+55. unit_circle_transverse_crossing_both_sides                 : [propext, Classical.choice, Quot.sound]
+56. v6_unit_circle_crossing_forbids_four_colors                : [propext, Classical.choice, Quot.sound]
+57. n4_disjoint_v3_no_common_unavoidable_breakpoint            : [propext, Classical.choice, Quot.sound]
+58. n4_unavoidable_breakpoint_unconditionally_m2_free          : [propext, Classical.choice, Quot.sound]
+59. n4_complementary_curves_band_lemma                         : [propext, Classical.choice, Quot.sound]
+60. ce2_outer_crescent_locks_force_unique_60deg_sectors        : [propext, Classical.choice, Quot.sound]
+61. n4_unconditional_tripod_impossibility                      : [propext, Classical.choice, Quot.sound]
+62. v6_requires_at_least_seven_arcs_and_two_orbits             : [propext, Classical.choice, Quot.sound]
+63. ce10_twelve_arc_v6_local_survivor                          : NONE (0 axioms)
+64. ce9a_sharp_two_ss_arc_v4_n3_survivor                       : NONE (0 axioms)
+\end{lstlisting}
+
+\section{Open problems and irreducible global barriers}
+
+Peak~A (\texttt{(N4)}) is closed without \texttt{fa}, \texttt{3col}, or \texttt{P2}, while
+\texttt{CE-9A} and \texttt{CE-10} sharply delimit what single-circle arguments can prove. The
+remaining route to unconditional $\chi_{\mathrm{map}}(\R^2)=7$ separates into two independent
+global strategies \taganal{}.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=4pt]
+  \item \textbf{Global two-dimensional topology beyond one circle $\omega(u)$.}
+  Three barriers remain.
+  \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Barrier B1: global rigidity of all-$V_4$ maps.}
+    When $V_3=\varnothing$, \texttt{CE-9A/9B} realize $|\Sigma_{SS}(u)|=2$, matching the
+    four-regular planar relation $E=2V$. Neither single-circle arguments nor naive Euler edge
+    counting yields a contradiction. One needs a global two-dimensional homology or angular-defect
+    invariant on a bounded disk $B(0,R)$, acting either on the ten complementary three-color
+    interfaces $\Gamma_{A|B}=K_A\cap K_B$ or on the unit-distance graph $G_{V_4}$ of four-color
+    vertices.
+    \item \textbf{Barrier B2: boundary chains ending at several interior $V_4$ vertices.}
+    Even when some $p_0\in V_3$ satisfies $|m(p_0)|\ge2$, the nine boundary chains entering
+    $D(p_0,1)$ may terminate at multiple interior $V_4$ vertices. The tripod/pigeonhole argument
+    must then be extended to a $V_4$ endpoint network while avoiding the $3+3$ rhombus.
+    \item \textbf{Barrier C: global two-dimensional extinction of $V_5$ and $m\ge7$ $V_6$
+    configurations.} Oracles~9B--9E show that all tested $D=2$ and $D=3$ configurations,
+    including \texttt{CE-10}, die inside $0<r<2$ through one two-colored unit equilateral
+    triangle. Promoting this computational pattern to arbitrary nonuniform arc lengths, and
+    treating the outer-annulus coupling for $V_5$, is the direct route to eliminating $V_5$ and
+    $V_6$.
+  \end{itemize}
+
+  \item \textbf{Measure and uniform-coverage route.}
+  If, for every sufficiently small $\varepsilon>0$, partial 6-colorings for the forbidden
+  interval $[1-\varepsilon,1+\varepsilon]$ satisfy a uniform coverage bound
+  $\mu_6(\varepsilon)\le\mu_6^*<1$---or if one constructs 7-chromatic forbidden-interval graphs
+  with $o(\varepsilon^{-1})$ vertices---then the vanishing area of the one-dimensional boundary
+  neighborhood in any locally finite map would bypass the $V_3/V_4/V_5/V_6$ classification and
+  prove unconditional $\chi_{\mathrm{map}}(\R^2)=7$ directly.
+\end{enumerate}
+
+\section*{Acknowledgments and reproducibility statement}
+The author thanks Sokolov and Voronov for making the source of arXiv:2502.01958 available for
+line-by-line dependency auditing, and the Mathlib4 community for its Euclidean-space and topology
+infrastructure. As disclosed on the first page, exploration, oracle development, Lean~4 proof
+scripts, and draft preparation were AI-assisted; the logical dependencies were audited and checked
+deterministically by the Lean~4 kernel and independent Python oracles. The complete reproduction
+package contains the one-command verification script \texttt{paper/verify\_all.ps1}, all 15
+Lean~4 modules, and the 35 Python oracles inventoried in Appendix~B.
+
+\appendix
+
+\section{Lean~4 and Mathlib4 library index (15 modules, 5,413 lines, 64 theorems)}
+
+All modules reside in \texttt{lean/MapChromatic\_F01..F15*.lean} and were checked with
+\texttt{leanprover/lean4:v4.36.0-rc1} and a local Mathlib4 checkout. The table below is generated
+from the module metadata and lists every public theorem.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\tiny
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.1cm}
+>{\centering\arraybackslash}p{0.8cm}
+>{\centering\arraybackslash}p{0.7cm}
+>{\raggedright\arraybackslash}p{8.7cm}}
+\toprule
+\textbf{Module (prefix \texttt{MapChromatic\_} omitted)} & \textbf{Lines} & \textbf{Thms.} &
+\textbf{Public theorems (0 \texttt{sorry}; standard axioms unless stated)} \\
+\midrule
+\endhead
+\texttt{F01\_Foundations.lean} & 277 & 6 &
+\texttt{unit\_sphere\_disjoint\_of\_mem\_closure},
+\texttt{connected\_unitFree\_dist\_le\_one},
+\texttt{connected\_cannot\_straddle\_unit\_sphere},
+\texttt{same\_color\_pinch\_impossibility},
+\texttt{inner\_halfspace\_direction\_lock},
+\texttt{outer\_halfspace\_direction\_lock} \\
+\texttt{F02\_UnitArcAndCuspRigidity.lean} & 295 & 3 &
+\texttt{unit\_arc\_two\_sided\_disjoint\_directions},
+\texttt{tangent\_antipodal\_cusps\_straddle\_unit\_circle},
+\texttt{companion\_directional\_advance} \\
+\texttt{F03\_HigherChromaticityAndBreakthroughs.lean} & 210 & 4 &
+\texttt{connected\_inner\_sector\_chord\_le\_one},
+\texttt{wheel6\_point\_r18\_hits\_all\_six\_colors},
+\texttt{wheel6\_r125\_no\_dense\_extension},
+\texttt{theta\_star\_1d\_counterexample\_up\_to\_six} \\
+\texttt{F04\_TwoCirclePinchAndDegreeReduction.lean} & 448 & 5 &
+\texttt{equilateral\_intersection\_straddles\_unit\_circle},
+\texttt{tangent\_at\_center\_enters\_open\_cone},
+\texttt{ce3\_killed\_by\_second\_circle},
+\texttt{ce4\_degree1\_two\_circle\_survivor},
+\texttt{v4\_arbitrary\_degree\_diagonal\_reduction} \\
+\texttt{F05\_GenericCenters.lean} & 95 & 3 &
+\texttt{countable\_unit\_arc\_centers},
+\texttt{countable\_unit\_arc\_centers\_family},
+\texttt{exists\_generic\_center} \\
+\texttt{F06\_UnconditionalSVLemmas.lean} & 524 & 3 &
+\texttt{disk\_erasure\_step\_valid},
+\texttt{unconditional\_no\_bichromatic\_unit\_pair},
+\texttt{unconditional\_bichromatic\_forces\_third\_color\_straddling} \\
+\texttt{F07\_ContinuousNerveIndex.lean} & 311 & 3 &
+\texttt{isOpen\_threeColorDomain},
+\texttt{nerveMap\_continuousOn\_and\_boundary},
+\texttt{nerveMap\_ne\_of\_dist\_eq\_one} \\
+\texttt{F08\_ContinuousWindingAndTripod.lean} & 363 & 4 &
+\texttt{coverMap\_eq\_iff},
+\texttt{complementary\_lifts\_avoid\_three\_int},
+\texttt{continuous\_index\_diff\_le\_one},
+\texttt{unconditional\_tripod\_impossibility} \\
+\texttt{F09\_ExtendedNerveAndPathII.lean} & 517 & 4 &
+\texttt{threeColorDomain\_subset\_extended},
+\texttt{extended\_nerve\_continuousOn\_and\_boundary},
+\texttt{extended\_nerve\_unit\_sep\_or\_ss\_arc},
+\texttt{extended\_band\_lemma\_unobstructed} \\
+\texttt{F10\_SigmaSSNonemptyAndN3.lean} & 425 & 7 &
+\texttt{crossing\_horn\_same\_side\_out\_out\_contradiction},
+\texttt{crossing\_horn\_opposite\_in\_in\_contradiction},
+\texttt{parallel\_vertical\_pair\_exact},
+\texttt{tilted\_unit\_pair\_exact},
+\texttt{p18\_hexagon\_4color\_impossible},
+\texttt{n3\_v6\_span\_sum\_ge\_360},
+\texttt{n3\_v5\_span\_sum\_ge\_180} \\
+\texttt{F11\_SingleCollisionBandAndTwoSidedM2.lean} & 395 & 5 &
+\texttt{periodic\_single\_collision\_band\_lock},
+\texttt{periodic\_single\_collision\_full\_band\_ge\_two},
+\texttt{two\_sided\_m2\_same\_orientation\_forbids\_tangents},
+\texttt{alternating\_ss\_hexagon\_fails\_cover},
+\texttt{two\_sided\_m2\_orbit\_at\_most\_three} \\
+\texttt{F12\_DoubleConeAndMultiUCollision.lean} & 451 & 4 &
+\texttt{positive\_spanning\_forbids\_unit\_sphere\_touch},
+\texttt{open\_double\_cone\_forbids\_unit\_sphere\_touch},
+\texttt{same\_pair\_m2\_must\_be\_antipodal},
+\texttt{at\_most\_six\_m2\_centers\_on\_v3\_circle} \\
+\texttt{F13\_SSArcRigidityAndV4Multiplicity.lean} & 474 & 5 &
+\texttt{maximal\_ss\_arc\_no\_bichromatic\_endpoint},
+\texttt{ss\_arc\_angular\_length\_lt\_sixty},
+\texttt{single\_ss\_arc\_4color\_hexagon\_impossible},
+\texttt{unit\_circle\_transverse\_crossing\_both\_sides},
+\texttt{v6\_unit\_circle\_crossing\_forbids\_four\_colors} \\
+\texttt{F14\_PeakABridgeAndCE2Rigidity.lean} & 278 & 4 &
+\texttt{n4\_disjoint\_v3\_no\_common\_unavoidable\_breakpoint},
+\texttt{n4\_unavoidable\_breakpoint\_unconditionally\_m2\_free},
+\texttt{n4\_complementary\_curves\_band\_lemma},
+\texttt{ce2\_outer\_crescent\_locks\_force\_unique\_60deg\_sectors} \\
+\texttt{F15\_PeakATripodAndSharpFrontiers.lean} & 350 & 4 &
+\texttt{n4\_unconditional\_tripod\_impossibility},
+\texttt{v6\_requires\_at\_least\_seven\_arcs\_and\_two\_orbits},
+\texttt{ce10\_twelve\_arc\_v6\_local\_survivor},
+\texttt{ce9a\_sharp\_two\_ss\_arc\_v4\_n3\_survivor} \\
+\midrule
+\textbf{Total (all 15 modules, exit code 0)} & \textbf{5,413} & \textbf{64} &
+\textbf{0 errors, 0 warnings, 0 \texttt{sorry}; two zero-axiom theorems
+(\texttt{F15.3}, \texttt{F15.4}).} \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\noindent\textbf{One-command reproduction.}
+From the project root, run
+\texttt{powershell -ExecutionPolicy Bypass -File paper\textbackslash verify\_all.ps1}.
+The script loads all 15 modules jointly, checks \texttt{\#print axioms} for the 64 theorems, and
+runs the core Python oracle regression tests.
+
+\section{Python computational oracle inventory (\texttt{Oracle 1A--9F}; 35 scripts)}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.10}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}
+>{\raggedright\arraybackslash}p{4.0cm}
+>{\raggedright\arraybackslash}p{4.4cm}
+>{\raggedright\arraybackslash}p{4.1cm}}
+\toprule
+\textbf{Oracle group} & \textbf{Object tested} & \textbf{Exact output \tagcomp{}} &
+\textbf{Mathematical conclusion \taganal{}} \\
+\midrule
+\endhead
+\texttt{oracle\_1a} & Fixed six-color wheel \texttt{CE-2} &
+For $r_0\ge1.25$, minimum core is one point $(1.8,0)$. &
+Motivated the \texttt{F03} one-point extinction theorem. \\
+\texttt{oracle\_1b} & One-circle 1D free-arc threshold $\Theta_*$ &
+SAT for every $\Theta<6.0$ (\texttt{CE-3}). &
+Closes the one-circle 1D squeezing route. \\
+\texttt{oracle\_1c / 2c} & Triangular and square periodic tori &
+UNSAT for $L=2,3,4$; 16-cell MUS. &
+Closes triangular/square periodic counterexample searches. \\
+\texttt{oracle\_2a / 2b} & Two-circle 1D model; $B(0,1)$ point cloud &
+Two-circle SAT for $\Theta\le6$ (\texttt{CE-4}); point cloud SAT. &
+Point clouds and two-circle 1D models do not suffice. \\
+\texttt{oracle\_3a} & Wild boundary $y=x\sin(1/x)$ &
+For $|k|<1$, intersection counts diverge as $[30,316,3180]$. &
+Verifies that \texttt{P2} bad centers are uncountable. \\
+\texttt{oracle\_3b} & \texttt{SAT-6} plus one-sided curvature 1D squeezing &
+\texttt{CE-4} dies, \texttt{CE-6} survives; SAT for $\Theta\le6$. &
+Confirms the ceiling of local 1D squeezing. \\
+\texttt{oracle\_3c} & 15 Croft/Isbell limiting tori &
+15/15 UNSAT in 0.00--0.03 s. &
+No 6-coloring in the tested multiscale periodic tori. \\
+\texttt{oracle\_4a / 6a} & Polar annuli for $V_6/V_5$, including degenerate inner disk &
+Fixed inner wheel UNSAT for $r\ge1.85$; free model UNSAT at $r=2.20$. &
+Discrete cells exhibit a forbidden-interval effect. \\
+\texttt{oracle\_4b / 4c} & Two-dimensional self-check and $60^\circ$ chord-law retest &
+Detected and retracted the \texttt{CE-4/6} self-conflict; corrected witness \texttt{CE-7}. &
+A model self-correction case. \\
+\texttt{oracle\_5a--5c} & General $V_6$ full-sector B1/B2 constraints &
+27-node UNSAT for sectors $>120^\circ$. &
+Delimits full-sector single-circle rigidity. \\
+\texttt{oracle\_5d} & Eight-endpoint mutual M-2 blocking configuration &
+\texttt{CE-8} passes all seven local laws. &
+Later refuted as a single-center obstruction by \texttt{F11}. \\
+\texttt{oracle\_6b--6d} & MUS analysis and exact point-cloud spiral region &
+34-cell $V_6$ MUS; spiral region vanishes at $r=2/\sqrt3$. &
+Point clouds inside $r\le2$ do not kill general $V_6$. \\
+\texttt{oracle\_7a / 7a\_check2} & Minimum $V_4$ SS-arc number, including weak endpoints &
+Exactly zero solutions for $k=0,1$. &
+Directly motivated \texttt{F13.3}: $|\Sigma_{SS}|\ge2$. \\
+\texttt{oracle\_7b* / 8a} & $k=2$ with full M-arcs, B1/B2, and \texttt{(N3)} &
+Found \texttt{CE-9A} and \texttt{CE-9B}. &
+Confirms single-circle sharpness of $|\Sigma_{SS}|\ge2$. \\
+\texttt{oracle\_7c--7e} & \texttt{CE-2} outer-crescent odd cycles and $0<r<2$ &
+No odd cycle of length $\le11$ in $D_{36}$; revealed two-color outer crescents. &
+Motivated \texttt{F13.4} and \texttt{F14.4}. \\
+\texttt{oracle\_8c} & Flower-of-life triangular unit-circle subdivision &
+$B(0,1.85)$, 80 faces and 815 strict IVT edges: UNSAT. &
+Strictly confirms fixed-boundary subdivision collapse for $r\le2$. \\
+\texttt{oracle\_9a} & $V_6$ search under the \texttt{F13.2} $<60^\circ$ law &
+Found \texttt{CE-10} at $D=2$ (12 arcs of $30^\circ$). &
+Marks the new single-circle frontier after \texttt{CE-2}. \\
+\texttt{oracle\_9b--9f} & Two-dimensional $C_3$ killing of \texttt{CE-10} and $D=2,3$ models &
+48/48 ($D=2$), 500/500 ($D=3$), and 7/7 perturbed \texttt{CE-2} models die by a two-colored
+$C_3$; no equal-arc solutions for $m=7,\dots,11$. &
+Reveals a strong two-dimensional $V_6$ extinction mechanism; general nonuniform formalization
+remains open. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Counterexample and self-correction archive (\texttt{CE-1}--\texttt{CE-10})}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.6cm}
+>{\raggedright\arraybackslash}p{3.0cm}
+>{\raggedright\arraybackslash}p{2.8cm}
+>{\raggedright\arraybackslash}p{7.9cm}}
+\toprule
+\textbf{ID} & \textbf{Name} & \textbf{Status} & \textbf{Geometric role and lesson} \\
+\midrule
+\endhead
+\texttt{CE-1} & Discrete-bubble trap & Foundation corrected &
+Without preconnectedness, refutes naive pinch and B1/B2 arguments; motivated the \texttt{F01}
+preconnectedness hypotheses. \\
+\texttt{CE-2} & Six-color wheel ($6\times60^\circ$) & Extinct &
+Formerly refuted a no-\texttt{fa} form of Sokolov--Voronov Proposition~6; now killed by
+\texttt{F13.2+F15.2} through arc length $<60^\circ$ and $m\ge7$. \\
+\texttt{CE-3} & One-circle $\Theta_*=6$ witness & Extinct &
+Closes one-circle 1D squeezing (\texttt{F03}) but is killed by a second circle (\texttt{F04}). \\
+\texttt{CE-4/6} & Two-circle 1D survivors & Retracted after self-check &
+Oracle~4B found a $60^\circ$ chord self-conflict between same-type arcs; the two-dimensional
+interpretation was withdrawn immediately. \\
+\texttt{CE-5} & $B(0,1)$ point-cloud barrier & Local theoretical boundary &
+Shows that eliminating $V_6$ requires coupling to outer-annulus open-region connectedness. \\
+\texttt{CE-7} & Corrected nine-segment witness & Local theoretical boundary &
+Survives after adding the same-type-arc $60^\circ$ chord law (Oracle~4C), ending the local 1D
+squeezing method. \\
+\texttt{CE-8} & Eight-endpoint mutual M-2 blocking & Single-center obstruction refuted &
+\texttt{F11} proves single-collision immunity and orbit bound $\le3$; one center cannot block
+$|m(p)|\ge2$. \\
+\texttt{CE-9A/B} & Two-arc \texttt{(N3)} $V_4$ configurations & Sharp single-circle frontier &
+Zero-axiom certification in \texttt{F15.4}; proves tightness of $|\Sigma_{SS}(u)|\ge2$ and
+refutes naive Euler edge counting. \\
+\texttt{CE-10} & 12-arc $30^\circ$ $V_6$ configuration &
+Single-circle frontier; two-dimensionally extinct &
+Zero-axiom single-circle survivor in \texttt{F15.3}, killed in $0<r<2$ by the $\{0,3\}$
+equilateral triangle found by Oracles~9B--9C. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Code map and reproducibility appendix}
+
+This appendix consolidates the code-facing material that accompanies the manuscript: the Lean
+module map, oracle inventory, figure-generation structure, manuscript-generation pipeline, and
+verification commands. The authoritative proof objects are the Lean modules themselves; the
+Python oracles are discovery and regression tools and are not used as proof substitutes except
+where explicitly labeled \tagcomp{}.
+
+\subsection{Repository layout}
+\begin{lstlisting}
+map-chromatic-7/
+  lean/
+    MapChromatic_F01_Foundations.lean
+    MapChromatic_F02_UnitArcAndCuspRigidity.lean
+    MapChromatic_F03_HigherChromaticityAndBreakthroughs.lean
+    MapChromatic_F04_TwoCirclePinchAndDegreeReduction.lean
+    MapChromatic_F05_GenericCenters.lean
+    MapChromatic_F06_UnconditionalSVLemmas.lean
+    MapChromatic_F07_ContinuousNerveIndex.lean
+    MapChromatic_F08_ContinuousWindingAndTripod.lean
+    MapChromatic_F09_ExtendedNerveAndPathII.lean
+    MapChromatic_F10_SigmaSSNonemptyAndN3.lean
+    MapChromatic_F11_SingleCollisionBandAndTwoSidedM2.lean
+    MapChromatic_F12_DoubleConeAndMultiUCollision.lean
+    MapChromatic_F13_SSArcRigidityAndV4Multiplicity.lean
+    MapChromatic_F14_PeakABridgeAndCE2Rigidity.lean
+    MapChromatic_F15_PeakATripodAndSharpFrontiers.lean
+  oracles/
+    oracle_1a.py ... oracle_9f.py        # 35 scripts, Appendix B
+  paper/
+    main.tex                             # consolidated English manuscript
+    references.bib
+    figures/
+      fig1-nerve-tripod.pdf
+      fig2-ce9a-architecture.pdf
+      fig3-f13-ce10.pdf
+      fig4-ce2-annulus.pdf
+    lean_metadata.json
+    axioms_audit_64.txt
+    verify_all.ps1
+\end{lstlisting}
+
+\subsection{Manuscript-generation pipeline}
+The original manuscript generator performed four deterministic tasks: it read module metadata,
+extracted theorem headers verbatim from the Lean sources, parsed the 64-theorem axiom audit, and
+emitted the LaTeX source with the bibliography and vector figures. The consolidated English
+edition preserves that structure while replacing the prose, captions, tables, and appendices with
+academic English. The essential extraction logic is:
+\begin{lstlisting}[language=Python]
+import json, os, re
+
+ROOT = os.getcwd()  # run from the repository root
+LEAN_DIR = os.path.join(ROOT, "lean")
+PAPER_DIR = os.path.join(ROOT, "paper")
+TEX_PATH = os.path.join(PAPER_DIR, "main.tex")
+
+with open(os.path.join(PAPER_DIR, "lean_metadata.json"), encoding="utf-8") as fh:
+    META = json.load(fh)
+
+with open(os.path.join(PAPER_DIR, "axioms_audit_64.txt"), encoding="utf-8") as fh:
+    AXIOMS_RAW = fh.read()
+
+def extract_theorem_header(fname, thm_name, max_lines=45):
+    """Extract a theorem signature, up to ':= by', from Lean source."""
+    with open(os.path.join(LEAN_DIR, fname), encoding="utf-8") as f:
+        lines = f.readlines()
+    pat = re.compile(rf"^theorem\s+{re.escape(thm_name)}\b")
+    idx = next(i for i, line in enumerate(lines) if pat.match(line))
+    out = []
+    for line in lines[idx:idx + max_lines]:
+        out.append(line)
+        if ":= by" in line:
+            break
+    return "".join(out).rstrip()
+
+hdr_f09_2 = extract_theorem_header(
+    "MapChromatic_F09_ExtendedNerveAndPathII.lean",
+    "extended_nerve_unit_sep_or_ss_arc")
+hdr_f14_2 = extract_theorem_header(
+    "MapChromatic_F14_PeakABridgeAndCE2Rigidity.lean",
+    "n4_unavoidable_breakpoint_unconditionally_m2_free")
+hdr_f15_1 = extract_theorem_header(
+    "MapChromatic_F15_PeakATripodAndSharpFrontiers.lean",
+    "n4_unconditional_tripod_impossibility")
+
+flat_ax = re.sub(r"\s+", " ", AXIOMS_RAW)
+ax_entries = re.findall(
+    r"'([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\])",
+    flat_ax)
+assert len(ax_entries) == 64
+\end{lstlisting}
+
+\subsection{Figure-generation code map}
+The four vector figures are generated with Matplotlib's PDF backend. Their mathematical inputs are
+fixed constants from the proof and oracle records, not fitted data:
+\begin{lstlisting}[language=Python]
+import math, os
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+from matplotlib.patches import Wedge, Circle, Polygon
+
+OUT_DIR = "paper/figures"
+os.makedirs(OUT_DIR, exist_ok=True)
+plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial"]
+plt.rcParams["axes.unicode_minus"] = False
+plt.rcParams["pdf.fonttype"] = 42
+
+COLORS = ["#D62728", "#1F77B4", "#2CA02C",
+          "#FF7F0E", "#9467BD", "#17BECF"]
+
+# Figure 1: nerve simplex and universal-cover lift band.
+#   vertices: (0,1,0), (0,0,1), (1,0,0) in barycentric coordinates
+#   lift difference: F(t) confined to (3k, 3k+3)
+def make_fig1(): ...
+
+# Figure 2: CE-9A and the F01--F15 architecture.
+CE9A_SS_ARCS = [(0, 10, 0, 1), (170, 180, 1, 0)]  # start, end, in, out
+CE9A_INTERSECTIONS = [(60, 0, 2), (120, 3, 1),
+                      (240, 2, 0), (300, 1, 3)]
+def make_fig2(): ...
+
+# Figure 3: F13.2 rational arc and CE-10 with the Oracle 9C triangle.
+CE10_ARCS = [(0,3), (4,5), (1,2), (3,0), (4,5), (2,1),
+             (3,0), (5,4), (2,1), (0,3), (5,4), (1,2)]
+ORACLE_9C_TRIANGLE = [(1.28448, 0.32026),
+                      (0.32321, 0.59589),
+                      (0.56514, -0.37440)]
+def make_fig3(): ...
+
+# Figure 4: CE-2 wheel, one-point kill, and annulus phase transitions.
+CE2_KILL_POINT = (9/5, 0)
+def make_fig4(): ...
+
+if __name__ == "__main__":
+    make_fig1(); make_fig2(); make_fig3(); make_fig4()
+\end{lstlisting}
+The ellipses mark plotting layout code only. All theorem-bearing constants---the \texttt{CE-9A}
+arcs, the \texttt{CE-10} arc sequence, the Oracle~9C triangle, and the \texttt{CE-2} kill
+point---are listed explicitly above and in the corresponding sections.
+
+\subsection{Verification commands}
+\begin{lstlisting}
+# Full verification: Lean modules, axiom audit, oracle regressions
+powershell -ExecutionPolicy Bypass -File paper\verify_all.ps1
+
+# Lean axiom audit only (project-specific wrapper)
+python paper\run_axiom_audit.py
+
+# Regenerate vector figures
+python paper\make_figures.py
+
+# Build the consolidated English manuscript
+xelatex -interaction=nonstopmode main.tex
+bibtex main
+xelatex -interaction=nonstopmode main.tex
+xelatex -interaction=nonstopmode main.tex
+\end{lstlisting}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{ambrus2023}
+Gergely Ambrus, Adri\'an Csisz\'arik, M\'at\'e Matolcsi, D\'aniel Varga, and P\'al Zs\'amboki.
+\newblock The density of planar sets avoiding unit distances.
+\newblock \textit{Mathematical Programming}, 2023. arXiv:2207.14179.
+
+\bibitem{coulson2004}
+David Coulson.
+\newblock On the chromatic number of plane tilings.
+\newblock \textit{Journal of the Australian Mathematical Society}, 77(2):191--196, 2004.
+
+\bibitem{croft1967}
+Hallard T. Croft.
+\newblock Incidence incidents.
+\newblock \textit{Eureka}, 30:22--26, 1967.
+
+\bibitem{deGrey2018}
+Aubrey D. N. J. de Grey.
+\newblock The chromatic number of the plane is at least 5.
+\newblock \textit{Geombinatorics}, 28(1):18--31, 2018.
+
+\bibitem{exoo2020}
+Geoffrey Exoo and Dan Ismailescu.
+\newblock The chromatic number of the plane is at least 5: a new proof.
+\newblock \textit{Discrete \& Computational Geometry}, 64:216--226, 2020.
+
+\bibitem{falconer1981}
+Kenneth J. Falconer.
+\newblock The realization of distances in measurable subsets covering $\R^n$.
+\newblock \textit{Journal of Combinatorial Theory, Series A}, 31(2):184--189, 1981.
+
+\bibitem{parts2020}
+Jaan Parts.
+\newblock What percent of the plane can be properly 5- and 6-colored in a finite number of regions?
+\newblock \textit{Geombinatorics}, 30:25--39, 2020.
+
+\bibitem{soifer2009}
+Alexander Soifer.
+\newblock \textit{The Mathematical Coloring Book: Mathematics of Coloring and the Colorful Life
+of Its Creators}.
+\newblock Springer, 2009.
+
+\bibitem{sokolov2026}
+Georgy Sokolov and Vsevolod Voronov.
+\newblock On the chromatic number of the plane for map-type colorings.
+\newblock \textit{Discrete Mathematics}, 2026. arXiv:2502.01958.
+
+\bibitem{townsend2005}
+S. P. Townsend.
+\newblock Colouring the plane with no monochrome unit.
+\newblock \textit{Geombinatorics}, 14:181--193, 2005.
+
+\bibitem{voronov2024}
+Vsevolod Voronov.
+\newblock The chromatic number of the plane with a forbidden distance interval.
+\newblock arXiv:2401.14891, 2024.
+
+\bibitem{woodall1973}
+Douglas R. Woodall.
+\newblock Distances realized by sets covering the plane.
+\newblock \textit{Journal of Combinatorial Theory, Series A}, 14(2):187--200, 1973.
+
+\end{thebibliography}
+
+\end{document}
