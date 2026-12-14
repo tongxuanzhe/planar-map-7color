@@ -1,0 +1,1 @@
+# planar-map-7color
